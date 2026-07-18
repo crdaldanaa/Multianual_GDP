@@ -1,0 +1,3 @@
+[submodule "Multianual_GDP"]
+	path = Multianual_GDP
+	url = git@github.com:crdaldanaa/Multianual_GDP.git
