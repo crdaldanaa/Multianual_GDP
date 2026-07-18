@@ -1,14 +1,10 @@
-from clean_data import *
-from load_data import *
-from visualization import *
+"""Entrypoint del pipeline: genera el mapa choropleth de PIB multianual."""
 
-def run():
-    data = clean_nan_countries(load_data('./Data/Historic_PIB_*.csv'))
-    metadata = load_country_metadata('./Data/Metadata_Country_*.csv')
-    data = filter_aggregates(data, metadata)
-    return chloroleptic_map(data)
+import logging
 
+from src.gdp_pipeline.pipeline import run
 
-if __name__=='__main__':
-    fig=run()
+if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO, format='%(levelname)s %(name)s: %(message)s')
+    fig = run()
     fig.show()
