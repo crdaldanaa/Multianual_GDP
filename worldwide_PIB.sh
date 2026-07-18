@@ -22,3 +22,7 @@ mv API*.csv "./Historic_PIB_${FECHA}.csv"
 echo "✔ Deleting done"
 
 cd ..
+
+echo "Cargando datos en DuckDB..."
+python3 ingest.py
+echo "✔ Carga en DuckDB completada"

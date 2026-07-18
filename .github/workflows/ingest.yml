@@ -1,0 +1,34 @@
+name: Ingesta PIB Banco Mundial
+
+on:
+  schedule:
+    # Primer día de cada mes a las 06:00 UTC — el Banco Mundial no publica
+    # con más frecuencia que eso para este indicador.
+    - cron: '0 6 1 * *'
+  workflow_dispatch: {}
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - run: pip install -r requirements.txt
+
+      # worldwide_PIB.sh descarga el CSV más reciente y al final llama a
+      # ingest.py, que lo valida y lo carga en Data/gdp.duckdb.
+      - run: bash worldwide_PIB.sh
+
+      # Data/ está en .gitignore (no se commitea), así que por ahora el
+      # DuckDB resultante solo se conserva como artifact de este run.
+      # Persistencia real entre ejecuciones (volumen/almacenamiento externo)
+      # es un punto de Fase 5, cuando exista infra de Docker.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gdp-duckdb
+          path: Data/gdp.duckdb
+          retention-days: 90

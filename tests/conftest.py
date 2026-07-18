@@ -30,3 +30,17 @@ def empty_csv_glob(tmp_path) -> str:
 def missing_csv_glob(tmp_path) -> str:
     """Patrón glob que no matchea ningún archivo."""
     return str(tmp_path / 'NoExiste_*.csv')
+
+
+METADATA_CSV_CONTENT = (
+    'Country Code,Income_Group\n'
+    'WON,High income\n'
+    'EMU,Agregados\n'
+)
+
+
+@pytest.fixture
+def metadata_csv_glob(tmp_path) -> str:
+    """Escribe metadata de países (WON real, EMU agregado) y devuelve el patrón glob."""
+    (tmp_path / 'Metadata_Country_20260101.csv').write_text(METADATA_CSV_CONTENT)
+    return str(tmp_path / 'Metadata_Country_*.csv')
