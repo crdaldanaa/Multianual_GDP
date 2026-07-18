@@ -1,8 +1,8 @@
 """Implementación concreta de GDPRepository usando DuckDB."""
 
-from backend.domain.entities import GDPRecord, IngestionMetadata
+from backend.domain.entities import GDPRecord, IngestionMetadata, IngestionRun
 from src.gdp_pipeline.config import DUCKDB_PATH
-from src.gdp_pipeline.persistence import get_connection
+from src.gdp_pipeline.persistence import get_connection, get_latest_ingestion_run, table_exists
 
 _LATEST_SNAPSHOT = '(SELECT MAX(loaded_at) FROM gdp_growth)'
 
@@ -26,6 +26,8 @@ class DuckDBGDPRepository:
     def get_country_history(self, country_code: str) -> list[GDPRecord]:
         conn = get_connection(self._db_path)
         try:
+            if not table_exists(conn, 'gdp_growth'):
+                return []
             rows = conn.execute(
                 f"""
                 SELECT country_name, country_code, year, growth_rate
@@ -43,6 +45,8 @@ class DuckDBGDPRepository:
         conn = get_connection(self._db_path)
         placeholders = ', '.join('?' for _ in country_codes)
         try:
+            if not table_exists(conn, 'gdp_growth'):
+                return []
             rows = conn.execute(
                 f"""
                 SELECT country_name, country_code, year, growth_rate
@@ -59,6 +63,8 @@ class DuckDBGDPRepository:
     def get_year_series(self, year: int) -> list[GDPRecord]:
         conn = get_connection(self._db_path)
         try:
+            if not table_exists(conn, 'gdp_growth'):
+                return []
             rows = conn.execute(
                 f"""
                 SELECT country_name, country_code, year, growth_rate
@@ -75,6 +81,8 @@ class DuckDBGDPRepository:
     def get_last_update(self) -> IngestionMetadata | None:
         conn = get_connection(self._db_path)
         try:
+            if not table_exists(conn, 'gdp_growth'):
+                return None
             row = conn.execute(
                 f"""
                 SELECT source, loaded_at, COUNT(DISTINCT country_code), COUNT(*)
@@ -94,3 +102,10 @@ class DuckDBGDPRepository:
             country_count=country_count,
             row_count=row_count,
         )
+
+    def get_latest_ingestion_run(self) -> IngestionRun | None:
+        conn = get_connection(self._db_path)
+        try:
+            return get_latest_ingestion_run(conn)
+        finally:
+            conn.close()

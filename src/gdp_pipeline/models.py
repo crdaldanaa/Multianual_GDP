@@ -1,6 +1,6 @@
 """Contrato de datos: fila normalizada de tasa de crecimiento del PIB."""
 
-from datetime import date
+from datetime import date, datetime
 
 import pandas as pd
 from pydantic import BaseModel, Field, field_validator
@@ -25,6 +25,19 @@ class GDPRecord(BaseModel):
                 f'year {value} fuera de rango válido [{MIN_VALID_YEAR}, {max_year}]'
             )
         return value
+
+
+class IngestionRun(BaseModel):
+    """Una corrida de ingesta (exitosa o fallida), para observabilidad."""
+
+    started_at: datetime
+    finished_at: datetime | None = None
+    duration_seconds: float | None = None
+    rows_inserted: int | None = None
+    country_count: int | None = None
+    year_count: int | None = None
+    success: bool
+    error_message: str | None = None
 
 
 def to_gdp_records(df_long: pd.DataFrame) -> list[GDPRecord]:

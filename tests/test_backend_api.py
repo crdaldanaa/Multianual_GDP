@@ -88,3 +88,25 @@ def test_openapi_docs_disponibles(client):
     response = client.get('/openapi.json')
 
     assert response.status_code == 200
+
+
+def test_country_code_con_formato_invalido_devuelve_422(client):
+    response = client.get('/countries/1')
+
+    assert response.status_code == 422
+
+
+@pytest.fixture
+def fresh_client(tmp_path):
+    """DB DuckDB recién creada, sin `ensure_schema` corrido (deploy nuevo)."""
+    db_path = str(tmp_path / 'fresh.duckdb')
+    app.dependency_overrides[get_repository] = lambda: DuckDBGDPRepository(db_path)
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def test_db_fresca_devuelve_404_limpio_en_vez_de_500(fresh_client):
+    assert fresh_client.get('/countries/WON').status_code == 404
+    assert fresh_client.get('/countries/compare', params={'codes': ['WON', 'FAI']}).status_code == 404
+    assert fresh_client.get('/years/2020').status_code == 404
+    assert fresh_client.get('/metadata').status_code == 404

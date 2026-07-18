@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from backend.domain.entities import GDPRecord, IngestionMetadata
+from backend.domain.entities import GDPRecord, IngestionMetadata, IngestionRun
 
 
 class GDPRepository(Protocol):
@@ -22,4 +22,8 @@ class GDPRepository(Protocol):
 
     def get_last_update(self) -> IngestionMetadata | None:
         """Metadata de la última ingesta, o `None` si la tabla está vacía."""
+        ...
+
+    def get_latest_ingestion_run(self) -> IngestionRun | None:
+        """Última corrida de ingesta (éxito o falla), o `None` si nunca corrió ninguna."""
         ...

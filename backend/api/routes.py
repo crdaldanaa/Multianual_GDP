@@ -1,6 +1,6 @@
 """Endpoints REST del histórico de PIB multianual."""
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from backend.api.dependencies import get_repository
 from backend.api.schemas import (
@@ -31,7 +31,7 @@ def compare_countries(
 
 @router.get('/countries/{country_code}', response_model=CountryHistoryResponse)
 def get_country_history(
-    country_code: str,
+    country_code: str = Path(..., pattern=r'^[A-Za-z]{3}$', description='Código ISO-3 del país'),
     repository: GDPRepository = Depends(get_repository),
 ) -> CountryHistoryResponse:
     records = gdp_use_cases.get_country_history(repository, country_code)

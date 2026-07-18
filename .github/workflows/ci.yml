@@ -15,13 +15,15 @@ jobs:
         with:
           python-version: '3.10'
 
-      - run: pip install -r requirements.txt ruff mypy
+      - run: pip install -r requirements.txt
 
       - run: ruff check .
 
       - run: mypy src backend
 
       - run: pytest -q
+
+      - run: pip-audit -r requirements.txt
 
   frontend:
     runs-on: ubuntu-latest

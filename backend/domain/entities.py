@@ -4,9 +4,9 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from src.gdp_pipeline.models import GDPRecord
+from src.gdp_pipeline.models import GDPRecord, IngestionRun
 
-__all__ = ['GDPRecord', 'IngestionMetadata']
+__all__ = ['GDPRecord', 'IngestionMetadata', 'IngestionRun']
 
 
 class IngestionMetadata(BaseModel):
