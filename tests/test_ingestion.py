@@ -2,11 +2,12 @@
 
 import duckdb
 
-from src.gdp_pipeline.config import HISTORIC_PIB_GLOB, METADATA_GLOB
 from src.gdp_pipeline.ingestion import run_ingestion
 
 
-def test_run_ingestion_inserta_solo_paises_reales(monkeypatch, tmp_path, historic_csv_glob, metadata_csv_glob):
+def test_run_ingestion_inserta_solo_paises_reales(
+    monkeypatch, tmp_path, historic_csv_glob, metadata_csv_glob
+):
     monkeypatch.setattr('src.gdp_pipeline.ingestion.HISTORIC_PIB_GLOB', historic_csv_glob)
     monkeypatch.setattr('src.gdp_pipeline.ingestion.METADATA_GLOB', metadata_csv_glob)
     db_path = str(tmp_path / 'gdp.duckdb')
@@ -19,7 +20,9 @@ def test_run_ingestion_inserta_solo_paises_reales(monkeypatch, tmp_path, histori
     assert codes == [('WON',)]
 
 
-def test_run_ingestion_dos_veces_versiona_sin_sobrescribir(monkeypatch, tmp_path, historic_csv_glob, metadata_csv_glob):
+def test_run_ingestion_dos_veces_versiona_sin_sobrescribir(
+    monkeypatch, tmp_path, historic_csv_glob, metadata_csv_glob
+):
     monkeypatch.setattr('src.gdp_pipeline.ingestion.HISTORIC_PIB_GLOB', historic_csv_glob)
     monkeypatch.setattr('src.gdp_pipeline.ingestion.METADATA_GLOB', metadata_csv_glob)
     db_path = str(tmp_path / 'gdp.duckdb')

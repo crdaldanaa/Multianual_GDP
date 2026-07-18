@@ -1,9 +1,8 @@
 """Implementación concreta de GDPRepository usando DuckDB."""
 
+from backend.domain.entities import GDPRecord, IngestionMetadata
 from src.gdp_pipeline.config import DUCKDB_PATH
 from src.gdp_pipeline.persistence import get_connection
-
-from backend.domain.entities import GDPRecord, IngestionMetadata
 
 _LATEST_SNAPSHOT = '(SELECT MAX(loaded_at) FROM gdp_growth)'
 

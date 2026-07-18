@@ -1,0 +1,9 @@
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
+Data/
+*.duckdb
+frontend/
+Multianual_GDP/
+Programming_Topics/

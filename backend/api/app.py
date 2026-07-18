@@ -1,5 +1,7 @@
 """Aplicación FastAPI: expone el histórico de PIB multianual vía API REST."""
 
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,11 +12,14 @@ app = FastAPI(
     description='API de revisión multianual de la tasa de cambio del PIB por país.',
 )
 
-# Origen del dev server de Vite (frontend/). El hardening de CORS para
-# producción (orígenes configurables, etc.) es tema de Fase 6.
+# Origen(es) del frontend permitidos, separados por coma. Default cubre el
+# dev server de Vite; docker-compose (Fase 5) le pasa además el puerto del
+# frontend dockerizado. El hardening de CORS para producción real (más
+# restrictivo, sin defaults abiertos) sigue siendo tema de Fase 6.
+_allowed_origins = os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',')
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=['http://localhost:5173'],
+    allow_origins=_allowed_origins,
     allow_methods=['GET'],
     allow_headers=['*'],
 )

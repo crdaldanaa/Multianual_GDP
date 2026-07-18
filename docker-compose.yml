@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    command: uvicorn backend.api.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+    volumes:
+      - gdp_data:/app/Data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  # Reemplaza la ejecución manual de worldwide_PIB.sh: corre el mismo
+  # script cada 24hs (que a su vez llama a ingest.py, ver Fase 2). Para
+  # una carga manual inmediata: `docker compose run ingestion python ingest.py`.
+  ingestion:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    command: sh docker/schedule_ingestion.sh
+    volumes:
+      - gdp_data:/app/Data
+    depends_on:
+      - backend
+
+  # Reservado para estado transaccional futuro de la app (usuarios,
+  # configuración, metadata de cargas) — ningún servicio lo usa todavía.
+  # Credenciales de desarrollo únicamente, no aptas para producción.
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gdp
+      POSTGRES_PASSWORD: gdp_dev_only
+      POSTGRES_DB: gdp_app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  gdp_data:
+  postgres_data:

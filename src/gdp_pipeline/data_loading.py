@@ -2,6 +2,7 @@
 
 import glob
 import logging
+from typing import Any
 
 import pandas as pd
 
@@ -23,7 +24,7 @@ def _year_columns(columns: list[str]) -> list[str]:
     return [c for c in columns if c.strip().isdigit() and len(c.strip()) == 4]
 
 
-def _read_csv(file_path: str, **kwargs) -> pd.DataFrame:
+def _read_csv(file_path: str, **kwargs: Any) -> pd.DataFrame:
     """Wrapper de `pd.read_csv` con mensaje claro si el archivo está vacío."""
     try:
         return pd.read_csv(file_path, **kwargs)

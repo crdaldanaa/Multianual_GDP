@@ -61,3 +61,16 @@ def insert_records(
     )
     logger.info('Insertadas %d filas en gdp_growth (source=%s, loaded_at=%s)', len(rows), source, loaded_at)
     return len(rows)
+
+
+def get_previous_country_count(conn: duckdb.DuckDBPyConnection) -> int | None:
+    """Cantidad de países de la última ingesta ya persistida, o `None` si la tabla está vacía."""
+    row = conn.execute(
+        """
+        SELECT COUNT(DISTINCT country_code)
+        FROM gdp_growth
+        WHERE loaded_at = (SELECT MAX(loaded_at) FROM gdp_growth)
+        """
+    ).fetchone()
+    count = row[0] if row else 0
+    return count or None
